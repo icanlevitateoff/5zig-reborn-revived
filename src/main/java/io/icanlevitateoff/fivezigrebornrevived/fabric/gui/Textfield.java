@@ -153,7 +153,9 @@ public class Textfield implements ITextfield {
 
 	@Override
 	public boolean keyPressed(int key, int scanCode, int modifiers) {
-		//? if >=1.21.9 {
+		//? if >=26.4 {
+		/*return box.isFocused() && box.keyPressed(new net.minecraft.client.input.KeyEvent(io.icanlevitateoff.fivezigrebornrevived.fabric.compat.Keys.toNative(key), scanCode, modifiers, false));
+		*///?} else if >=1.21.9 {
 		/*return box.isFocused() && box.keyPressed(new net.minecraft.client.input.KeyEvent(io.icanlevitateoff.fivezigrebornrevived.fabric.compat.Keys.toNative(key), scanCode, modifiers));
 		*///?} else {
 		return box.isFocused() && box.keyPressed(key, scanCode, modifiers);

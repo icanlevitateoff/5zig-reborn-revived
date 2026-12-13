@@ -16,6 +16,7 @@ and put it in your `mods` folder. Requires **Fabric Loader 0.17.0+** and **Fabri
 | 1.21.2 / 1.21.3 | `5zig-Reborn-Revived-1.21.3-v<version>.jar` |
 | 1.21.4 – 1.21.11 | `5zig-Reborn-Revived-<minecraft version>-v<version>.jar` |
 | 26.3 | `5zig-Reborn-Revived-26.3-v<version>.jar` |
+| 26.4 | `5zig-Reborn-Revived-26.4-v<version>.jar` |
 
 ## What works
 - HUD modules, 5zig settings and keybinds
@@ -37,7 +38,7 @@ and put it in your `mods` folder. Requires **Fabric Loader 0.17.0+** and **Fabri
 - 5zig section in crash reports; with "Upload Crash Reports" on (the default), a crash report is uploaded
   to [mclo.gs](https://mclo.gs) and the link is shown and copied the next time the game starts
 
-Tested in-game on 1.20.1, 1.21.4, 1.21.8, 1.21.9 and 26.3. The other versions build from the same code
+Tested in-game on 1.20.1, 1.21.4, 1.21.8, 1.21.9, 26.3 and 26.4. The other versions build from the same code
 paths but have not all been launched yet.
 
 ## What's missing

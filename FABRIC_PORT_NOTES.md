@@ -1,10 +1,10 @@
 # 5zig Reborn Revived: Fabric port (handoff notes)
 
-Targets: Fabric 1.20.1, 1.20.4, 1.21.1, 1.21.3–1.21.11, 26.3 (13 Stonecutter nodes, vcs/active version 1.21.8).
+Targets: Fabric 1.20.1, 1.20.4, 1.21.1, 1.21.3–1.21.11, 26.3, 26.4 (14 Stonecutter nodes, vcs/active version 1.21.8).
 Versioning: `<mc>-v<mod.version>`, e.g. `5zig-Reborn-Revived-1.21.8-v0.1.0.jar`.
 
 ## Decisions
-- Build: Gradle 9.9.1, Stonecutter 0.7.10, Fabric Loom 1.19.4 (needs a Java 25 Gradle daemon, see
+- Build: Gradle 9.9.1, Stonecutter 0.7.10, Fabric Loom 1.20.2 (1.20+ is needed for 26.4's LWJGL version; needs a Java 25 Gradle daemon, see
   gradle/gradle-daemon-jvm.properties). `fabric-loom-remap` + Mojang mappings for 1.20.1–1.21.11,
   plain `fabric-loom` (no mappings, no remap) for unobfuscated 26.x.
 - Java per node: 17 (1.20.x), 21 (1.21.x), 25 (26.x); the mixin compatibility level follows it.
@@ -61,6 +61,16 @@ CurseForge game versions per jar: `publish.game_versions` in `versions/<v>/gradl
 step with `deps.minecraft_range` when adding a version.
 
 ## Version notes worth knowing
+- **26.4 replaced the GPU layer** (`com.mojang.renderpearl`). `AbstractTexture`/`DynamicTexture` are gone:
+  textures are `TextureResources` registered through `TextureManager.registerProvider(id, new
+  ExternalTextureProvider(res))`, and the TextureManager does not free them. Everything goes through
+  `Mc.texture/registerTexture/releaseTexture/pixels/upload`, which take `Object`s so the callers are the
+  same on every version. Screen/widget/HUD rendering lost its mouse and partial-tick parameters (they are
+  on `GuiGraphicsExtractor`: `mouseX()`, `mouseY()`, `partialTicks()`), `MouseHandler` lost `xpos()`,
+  `ypos()` and `is*Pressed()` (read via reflection / SDL in `Mc`), `KeyEvent` gained a `repeat` flag,
+  `Mth.clamp` is gone and `SimpleSoundInstance.forUI` takes a `Holder`.
+- **Stonecutter**: no nested `//? if` and no nested `/* */` inside an inactive block; it fails with only
+  "Failed to parse <file>". Use `else if` chains and `//` comments instead.
 - **26.x uses SDL3 scancodes** (A=4, Esc=41, left mouse=1). Core and saved 5zig keybinds stay GLFW;
   `compat/Keys` translates at every boundary (generated table matched by `InputConstants.KEY_*` name).
   "No key" is -1 in core but 0 natively; never pass a negative code to vanilla (KeyMapping.setAll crashes).

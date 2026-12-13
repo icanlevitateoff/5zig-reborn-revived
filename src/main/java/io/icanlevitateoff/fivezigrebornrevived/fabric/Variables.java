@@ -70,8 +70,6 @@ import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.texture.AbstractTexture;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.BlockPos;
@@ -118,8 +116,9 @@ public class Variables implements IVariables {
 	private final IGui2ndChat gui2ndChat = new Gui2ndChat();
 	private final ResourceManager resourceManager;
 	/** Textures created through core (dynamic images, base64 renderers) and their locations. */
-	private final Map<AbstractTexture, ResourceLocation> textureLocations = new IdentityHashMap<>();
-	private final Map<ResourceLocation, AbstractTexture> textures = new HashMap<>();
+	/** Textures 5zig made (see {@link Mc#texture}; their type differs between versions). */
+	private final Map<Object, ResourceLocation> textureLocations = new IdentityHashMap<>();
+	private final Map<ResourceLocation, Object> textures = new HashMap<>();
 
 	public Variables() {
 		Keyboard.init(new Keyboard.KeyboardHandler() {
@@ -141,12 +140,12 @@ public class Variables implements IVariables {
 
 			@Override
 			public int getX() {
-				return (int) mc().mouseHandler.xpos();
+				return (int) Mc.mouseX();
 			}
 
 			@Override
 			public int getY() {
-				return (int) (mc().getWindow().getHeight() - mc().mouseHandler.ypos());
+				return (int) (mc().getWindow().getHeight() - Mc.mouseY());
 			}
 		});
 		Display.init(() -> mc().isWindowActive());
@@ -565,7 +564,11 @@ public class Variables implements IVariables {
 	@Override
 	public void playSound(String domain, String sound, float pitch) {
 		SoundEvent event = SoundEvent.createVariableRangeEvent(Ids.of(domain, sound));
+		//? if >=26.4 {
+		/*mc().getSoundManager().play(SimpleSoundInstance.forUI(net.minecraft.core.Holder.direct(event), pitch, 0.25F));
+		*///?} else {
 		mc().getSoundManager().play(SimpleSoundInstance.forUI(event, pitch));
+		//?}
 	}
 
 	// ---------------------------------------------------------------- server / connection
@@ -867,7 +870,9 @@ public class Variables implements IVariables {
 			return;
 		}
 		try {
-			//? if >=26 {
+			//? if >=26.4 {
+			/*com.mojang.authlib.minecraft.UserApiService api = com.mojang.authlib.services.MinecraftServicesDiscoveryService.create(mc().getProxy(), net.minecraft.SharedConstants.getCurrentVersion().id()).createUserApiService(accessToken);
+			*///?} else if >=26 {
 			/*com.mojang.authlib.minecraft.UserApiService api = com.mojang.authlib.services.MinecraftServicesDiscoveryService.create(mc().getProxy()).createUserApiService(accessToken);
 			*///?} else {
 			com.mojang.authlib.minecraft.UserApiService api = new com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService(mc().getProxy()).createUserApiService(accessToken);
@@ -1338,19 +1343,17 @@ public class Variables implements IVariables {
 	}
 
 	private ResourceLocation toLocation(Object o) {
-		if (o instanceof AbstractTexture texture) {
-			return textureLocations.get(texture);
-		}
-		return IdWrapper.unwrap(o);
+		ResourceLocation location = o == null ? null : textureLocations.get(o);
+		return location != null ? location : IdWrapper.unwrap(o);
 	}
 
-	private void track(ResourceLocation location, AbstractTexture texture) {
-		AbstractTexture old = textures.put(location, texture);
+	private void track(ResourceLocation location, Object texture) {
+		Object old = textures.put(location, texture);
 		if (old != null) {
 			textureLocations.remove(old);
 		}
 		textureLocations.put(texture, location);
-		mc().getTextureManager().register(location, texture);
+		Mc.registerTexture(location, texture);
 	}
 
 	@Override
@@ -1375,18 +1378,18 @@ public class Variables implements IVariables {
 	public void deleteTexture(Object resourceLocation) {
 		ResourceLocation location = toLocation(resourceLocation);
 		if (location != null) {
-			AbstractTexture texture = textures.remove(location);
+			Object texture = textures.remove(location);
 			if (texture != null) {
 				textureLocations.remove(texture);
 			}
-			mc().getTextureManager().release(location);
+			Mc.releaseTexture(location);
 		}
 	}
 
 	@Override
 	public Object createDynamicImage(Object resourceLocation, int width, int height) {
 		ResourceLocation location = toLocation(resourceLocation);
-		DynamicTexture texture = Mc.texture(location.toString(), width, height);
+		Object texture = Mc.texture(location.toString(), width, height);
 		track(location, texture);
 		return texture;
 	}
@@ -1398,8 +1401,7 @@ public class Variables implements IVariables {
 
 	@Override
 	public void fillDynamicImage(Object dynamicImage, BufferedImage image) {
-		DynamicTexture texture = (DynamicTexture) dynamicImage;
-		NativeImage pixels = texture.getPixels();
+		NativeImage pixels = Mc.pixels(dynamicImage);
 		if (pixels == null) {
 			return;
 		}
@@ -1415,7 +1417,7 @@ public class Variables implements IVariables {
 				*///?}
 			}
 		}
-		texture.upload();
+		Mc.upload(dynamicImage);
 	}
 
 	// ---------------------------------------------------------------- misc

@@ -94,6 +94,19 @@ public class ModuleItemPropertiesImpl implements ModuleItemProperties {
 		addSetting(new SliderItem(key, suffix, itemCategory, defaultValue, minValue, maxValue, steps));
 	}
 
+	/**
+	 * A slider whose lowest value is shown as "Off" (e.g. a feature that is disabled at 0).
+	 * Not part of the plugin API.
+	 */
+	public void addSliderWithOff(String key, String suffix, float defaultValue, float minValue, float maxValue, int steps) {
+		addSetting(new SliderItem(key, suffix, itemCategory, defaultValue, minValue, maxValue, steps) {
+			@Override
+			public String getCustomValue(float value) {
+				return value == 0 ? The5zigMod.toBoolean(false) : super.getCustomValue(value);
+			}
+		});
+	}
+
 	@Override
 	public void addSetting(String key, boolean defaultValue) {
 		addSetting(new BoolItem(key, itemCategory, defaultValue));

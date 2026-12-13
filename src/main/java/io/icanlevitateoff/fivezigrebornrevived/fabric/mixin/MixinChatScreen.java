@@ -33,12 +33,25 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(ChatScreen.class)
 public abstract class MixinChatScreen {
 
-	//? if >=26 {
+	//? if >=26.4 {
 	/*@Inject(method = "extractRenderState", at = @At("HEAD"))
+	private void the5zig$render(GuiGraphics graphics, CallbackInfo ci) {
+		// The mouse position moved from the parameters into the graphics object in 26.4.
+		the5zig$drawHover(graphics, graphics.mouseX(), graphics.mouseY());
+	}
+	*///?} else if >=26 {
+	/*@Inject(method = "extractRenderState", at = @At("HEAD"))
+	private void the5zig$render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
+		the5zig$drawHover(graphics, mouseX, mouseY);
+	}
 	*///?} else {
 	@Inject(method = "render", at = @At("HEAD"))
-	//?}
 	private void the5zig$render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
+		the5zig$drawHover(graphics, mouseX, mouseY);
+	}
+	//?}
+
+	private void the5zig$drawHover(GuiGraphics graphics, int mouseX, int mouseY) {
 		if (The5zigMod.hasBeenInitialized()) {
 			RenderContext.with(graphics, () -> The5zigMod.getVars().get2ndChat().drawComponentHover(mouseX, mouseY));
 		}

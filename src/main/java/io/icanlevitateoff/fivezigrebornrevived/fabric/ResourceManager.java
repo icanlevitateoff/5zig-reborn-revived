@@ -36,7 +36,6 @@ import io.icanlevitateoff.fivezigrebornrevived.mod.gui.ingame.resource.IResource
 import eu.the5zig.mod.util.NetworkPlayerInfo;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.PlayerInfo;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.ResourceLocation;
 
 import java.net.URI;
@@ -107,7 +106,7 @@ public class ResourceManager implements IResourceManager {
 				Minecraft.getInstance().execute(() -> {
 					try {
 						NativeImage image = NativeImage.read(png);
-						Minecraft.getInstance().getTextureManager().register(location, Mc.texture(location.toString(), image));
+						Mc.registerTexture(location, Mc.texture(location.toString(), image));
 						resource.cape = location;
 					} catch (Exception e) {
 						MinecraftFactory.getClassProxyCallback().getLogger().error("Could not parse cape for " + GameProfiles.id(profile), e);
@@ -136,7 +135,7 @@ public class ResourceManager implements IResourceManager {
 	public void cleanupTextures() {
 		for (PlayerResource resource : resources.asMap().values()) {
 			if (resource.cape != null) {
-				Minecraft.getInstance().getTextureManager().release(resource.cape);
+				Mc.releaseTexture(resource.cape);
 			}
 		}
 		resources.invalidateAll();

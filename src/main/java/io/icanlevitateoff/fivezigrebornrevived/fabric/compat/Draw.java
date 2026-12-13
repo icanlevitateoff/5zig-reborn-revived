@@ -140,7 +140,9 @@ public final class Draw {
 	}
 
 	public static void widget(GuiGraphics g, AbstractWidget widget, int mouseX, int mouseY, float partialTick) {
-		//? if >=26 {
+		//? if >=26.4 {
+		/*widget.extractRenderState(g); // mouse position and partial tick come from g since 26.4
+		*///?} else if >=26 {
 		/*widget.extractRenderState(g, mouseX, mouseY, partialTick);
 		*///?} else {
 		widget.render(g, mouseX, mouseY, partialTick);
@@ -181,7 +183,9 @@ public final class Draw {
 
 	/** Draws part of a texture, tinted with an ARGB colour. */
 	public static void blit(GuiGraphics g, ResourceLocation texture, int x, int y, float u, float v, int width, int height, int textureWidth, int textureHeight, int argb) {
-		//? if >=1.21.6 {
+		//? if >=26.4 {
+		/*g.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, texture, x, y, u, v, width, height, textureWidth, textureHeight, argb);
+		*///?} else if >=1.21.6 {
 		g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, texture, x, y, u, v, width, height, textureWidth, textureHeight, argb);
 		//?} else if >=1.21.2 {
 		/*g.blit(net.minecraft.client.renderer.RenderType::guiTextured, texture, x, y, u, v, width, height, textureWidth, textureHeight, argb);
@@ -205,7 +209,9 @@ public final class Draw {
 
 	/** Draws a GUI atlas sprite (1.20.2+). */
 	public static void sprite(GuiGraphics g, ResourceLocation sprite, int x, int y, int width, int height) {
-		//? if >=1.21.6 {
+		//? if >=26.4 {
+		/*g.blitSprite(net.minecraft.client.gui.GuiPipeline.TEXTURED, sprite, x, y, width, height);
+		*///?} else if >=1.21.6 {
 		g.blitSprite(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, sprite, x, y, width, height);
 		//?} else if >=1.21.2 {
 		/*g.blitSprite(net.minecraft.client.renderer.RenderType::guiTextured, sprite, x, y, width, height);

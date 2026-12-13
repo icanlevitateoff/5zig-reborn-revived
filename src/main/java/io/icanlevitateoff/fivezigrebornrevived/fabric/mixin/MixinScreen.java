@@ -36,7 +36,7 @@ public abstract class MixinScreen {
 
 	/** Option: no dimmed/blurred world behind in-game screens. */
 	@Inject(method = "renderBackground", at = @At("HEAD"), cancellable = true)
-	//? if >=1.20.2 {
+	//? if >=1.20.2 && <26.4 {
 	private void the5zig$worldBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
 	//?} else {
 	/*private void the5zig$worldBackground(GuiGraphics graphics, CallbackInfo ci) {

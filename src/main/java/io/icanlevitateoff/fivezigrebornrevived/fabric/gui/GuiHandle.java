@@ -62,7 +62,12 @@ public class GuiHandle extends Screen implements IGuiHandle {
 		child.initGui0();
 	}
 
-	//? if >=26 {
+	//? if >=26.4 {
+	/*@Override
+	public void extractRenderState(GuiGraphics graphics) {
+		draw(graphics, graphics.mouseX(), graphics.mouseY(), graphics.partialTicks(), () -> super.extractRenderState(graphics));
+	}
+	*///?} else if >=26 {
 	/*@Override
 	public void extractRenderState(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
 		draw(graphics, mouseX, mouseY, partialTicks, () -> super.extractRenderState(graphics, mouseX, mouseY, partialTicks));

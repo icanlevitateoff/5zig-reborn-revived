@@ -7,7 +7,7 @@ def lit(p): return re.sub(r'\\(.)', r'\1', p.replace(r'\b', ''))
 def k(x): return '"' + x.replace('\\', '\\\\').replace('"', '\\"').replace('$', '\\$') + '"'
 out = []
 for c, a, b in rows:
-    rev = re.sub(r'\\([^\w.()\[\]])', r'\1', re.escape(b))
+    rev = re.sub(r'\\([^\w.()\[\]{}])', r'\1', re.escape(b))  # keep . ( ) [ ] { } escaped (Java regex)
     rev = (r'\b' if re.match(r'\w', b) else '') + rev + (r'\b' if re.search(r'\w$', b) else '')
     assert re.sub(rev, lit(a), re.sub(a, b, lit(a))) == lit(a), a
     out.append(f'        regex(eval(current.version, "{c}")) {{\n            replace({k(a)}, {k(b)})\n            reverse({k(rev)}, {k(lit(a))})\n        }}')

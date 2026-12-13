@@ -89,7 +89,7 @@ public class Gui2ndChat implements IGui2ndChat {
 			if (age >= 200 && !chatOpened) {
 				continue;
 			}
-			double fade = Mth.clamp((1.0D - age / 200.0D) * 10.0D, 0.0D, 1.0D);
+			double fade = Math.max(0.0D, Math.min(1.0D, (1.0D - age / 200.0D) * 10.0D)); // Mth.clamp is gone in 26.4
 			int alpha = chatOpened ? 255 : (int) (255.0D * fade * fade);
 			alpha = (int) (alpha * opacity);
 			shown++;

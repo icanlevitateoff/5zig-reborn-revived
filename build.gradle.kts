@@ -89,6 +89,26 @@ stonecutter {
             replace("\\bScreenEvents\\.beforeRender\\b", "ScreenEvents.beforeExtract")
             reverse("\\bScreenEvents\\.beforeExtract\\b", "ScreenEvents.beforeRender")
         }
+        regex(eval(current.version, ">=26.4")) {
+            replace("\\(s, g, mouseX, mouseY, delta\\) ->", "(s, g) ->")
+            reverse("\\(s, g\\) ->", "(s, g, mouseX, mouseY, delta) ->")
+        }
+        regex(eval(current.version, ">=26.4")) {
+            replace("\\(g, delta\\) -> \\{", "(g) -> {")
+            reverse("\\(g\\) -> \\{", "(g, delta) -> {")
+        }
+        regex(eval(current.version, ">=26.4")) {
+            replace("\\bvanilla\\.extractRenderState\\(g, delta\\)", "vanilla.extractRenderState(g)")
+            reverse("\\bvanilla\\.extractRenderState\\(g\\)", "vanilla.extractRenderState(g, delta)")
+        }
+        regex(eval(current.version, ">=26.4")) {
+            replace("\\bcomponent\\.visit\\(\\(style, text\\)", "component.visitUnbounded((style, text)")
+            reverse("\\bcomponent\\.visitUnbounded\\(\\(style, text\\)", "component.visit((style, text)")
+        }
+        regex(eval(current.version, ">=26.4")) {
+            replace("\\bforUI\\(SoundEvents\\.UI_BUTTON_CLICK, 1\\.0F\\)", "forUI(SoundEvents.UI_BUTTON_CLICK)")
+            reverse("\\bforUI\\(SoundEvents\\.UI_BUTTON_CLICK\\)", "forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F)")
+        }
     }
 }
 

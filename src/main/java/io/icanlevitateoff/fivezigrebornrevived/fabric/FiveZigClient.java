@@ -325,7 +325,9 @@ public class FiveZigClient implements ClientModInitializer {
 					@Override
 					public void onDone(boolean yes) {
 						if (yes) {
-							//? if >=1.21.9 {
+							//? if >=26.4 {
+							/*original.onPress(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_RETURN, 0, 0, false));
+							*///?} else if >=1.21.9 {
 							/*original.onPress(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_RETURN, 0, 0));
 							*///?} else {
 							original.onPress();
@@ -339,7 +341,11 @@ public class FiveZigClient implements ClientModInitializer {
 					}
 				}))).bounds(original.getX(), original.getY(), original.getWidth(), original.getHeight()).build();
 				// Keep the original in the layout (hidden) so the confirm button can follow it.
+				//? if >=26.4 {
+				/*original.setVisible(false);
+				*///?} else {
 				original.visible = false;
+				//?}
 				addOurs(screen, confirm);
 				followLayout(screen, () -> {
 					confirm.setPosition(original.getX(), original.getY());

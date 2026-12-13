@@ -23,6 +23,7 @@ import io.icanlevitateoff.fivezigrebornrevived.mod.The5zigMod;
 import eu.the5zig.mod.gui.ingame.PotionEffect;
 import eu.the5zig.mod.modules.AbstractModuleItem;
 import eu.the5zig.mod.render.RenderLocation;
+import io.icanlevitateoff.fivezigrebornrevived.mod.modules.ModuleItemPropertiesImpl;
 import io.icanlevitateoff.fivezigrebornrevived.mod.util.GLUtil;
 import eu.the5zig.util.minecraft.ChatColor;
 
@@ -30,9 +31,15 @@ import java.util.List;
 
 public class Potions extends AbstractModuleItem {
 
+	/** Upper end of the "show as infinite above" slider, in minutes. */
+	private static final int MAX_INFINITE_ABOVE_MINUTES = 240;
+
 	@Override
 	public void registerSettings() {
 		getProperties().addSetting("coloredPotionDurability", false);
+		// Effects with more time left than this are shown as infinite (0 = off). Handy on servers that
+		// hand out hour-long effects, where the countdown is just noise.
+		((ModuleItemPropertiesImpl) getProperties()).addSliderWithOff("infiniteAbove", " min", 0, 0, MAX_INFINITE_ABOVE_MINUTES, 1);
 	}
 
 	@Override
@@ -86,15 +93,28 @@ public class Potions extends AbstractModuleItem {
 	}
 
 	protected String toString(PotionEffect potionEffect) {
-		return getColorByDurability(potionEffect.getTime()) + The5zigMod.getVars().translate(potionEffect.getName()) + " " + potionEffect.getAmplifier() + " - " +
-				potionEffect.getTimeString();
+		boolean infinite = isInfinite(potionEffect.getTime());
+		String time = infinite && potionEffect.getTime() >= 0
+				? The5zigMod.getVars().translate("effect.duration.infinite") // same "∞" Minecraft uses
+				: potionEffect.getTimeString();
+		return getColorByDurability(potionEffect.getTime(), infinite) + The5zigMod.getVars().translate(potionEffect.getName()) + " " +
+				potionEffect.getAmplifier() + " - " + time;
 	}
 
-	private String getColorByDurability(int time) {
+	/** Truly infinite effects have a negative duration; long ones count too when the setting is on. */
+	private boolean isInfinite(int ticks) {
+		if (ticks < 0) {
+			return true;
+		}
+		float minutes = (Float) getProperties().getSetting("infiniteAbove").get();
+		return minutes > 0 && ticks > minutes * 60 * 20;
+	}
+
+	private String getColorByDurability(int time, boolean infinite) {
 		if (!(Boolean) getProperties().getSetting("coloredPotionDurability").get()) {
 			return The5zigMod.getRenderer().getMainFormatting();
 		}
-		if (time >= 20 * 60) {
+		if (infinite || time >= 20 * 60) {
 			return ChatColor.DARK_GREEN.toString();
 		}
 		if (time >= 20 * 30) {
